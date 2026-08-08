@@ -23,6 +23,7 @@ export function StatusPill({ status }: { status: string }) {
     VERIFIED: { tone: "green", icon: <CheckCircle2 size={12} />, label: "Verified" },
     REJECTED: { tone: "danger", icon: <XCircle size={12} />, label: "Rejected" },
     PAID: { tone: "green", icon: <CheckCircle2 size={12} />, label: "Paid" },
+    PROCESSING: { tone: "gold", icon: <Hourglass size={12} />, label: "Processing" },
     FAILED: { tone: "danger", icon: <XCircle size={12} />, label: "Failed" },
     REFUNDED: { tone: "gold", icon: <Hourglass size={12} />, label: "Refunded" },
   };

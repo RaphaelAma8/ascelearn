@@ -14,7 +14,10 @@ export default async function AdminPage() {
     <div className="mx-auto max-w-4xl px-4 py-9 sm:px-6">
       <div className="mb-1.5 flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">Admin review queue</h1>
-        <Link href="/admin/coupons" className="text-sm font-bold text-cobalt">Manage coupons →</Link>
+        <div className="flex gap-4">
+          <Link href="/admin/payouts" className="text-sm font-bold text-cobalt">Payouts →</Link>
+          <Link href="/admin/coupons" className="text-sm font-bold text-cobalt">Manage coupons →</Link>
+        </div>
       </div>
       <p className="mb-6 text-inksoft">Nothing reaches the public catalog until it&rsquo;s approved here.</p>
       <AdminTabs

@@ -58,6 +58,7 @@ export default async function InstructorDashboardPage() {
         <nav className="mt-6 flex flex-col gap-1 text-sm font-semibold">
           <Link href="/instructor/dashboard" className="rounded-md bg-cobaltsoft px-3 py-2.5 text-cobaltdark">Overview</Link>
           <Link href="/instructor/courses/new" className="rounded-md px-3 py-2.5 text-ink hover:bg-appbg">Create Course</Link>
+          <Link href="/instructor/payouts" className="rounded-md px-3 py-2.5 text-ink hover:bg-appbg">Payouts</Link>
         </nav>
       </aside>
       <div>

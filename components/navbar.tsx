@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Search, BookOpen, Menu, X, LayoutGrid, LogOut, ShoppingCart } from "lucide-react";
+import { Search, BookOpen, Menu, X, LayoutGrid, LogOut, ShoppingCart, Bell } from "lucide-react";
 import { Badge } from "@/components/ui";
 
-export function Navbar() {
+export function Navbar({ initialUnreadCount = 0 }: { initialUnreadCount?: number }) {
   const { data: session } = useSession();
   const user = session?.user;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,6 +45,16 @@ export function Navbar() {
           {user?.role === "STUDENT" && (
             <Link href="/cart" className="flex items-center gap-1 hover:text-cobalt" aria-label="Cart">
               <ShoppingCart size={16} />
+            </Link>
+          )}
+          {user && (
+            <Link href="/notifications" className="relative flex items-center hover:text-cobalt" aria-label="Notifications">
+              <Bell size={16} />
+              {initialUnreadCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                  {initialUnreadCount > 9 ? "9+" : initialUnreadCount}
+                </span>
+              )}
             </Link>
           )}
           {user?.role === "INSTRUCTOR" && <Link href="/instructor/dashboard" className="hover:text-cobalt">Teach Dashboard</Link>}

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { validateCoupon } from "@/lib/coupon";
+import { notify } from "@/lib/notify";
 import { redirect } from "next/navigation";
 import { randomBytes } from "crypto";
 
@@ -138,6 +139,14 @@ export async function submitOrder(_prevState: CheckoutState | null, formData: Fo
 
     return createdOrder;
   });
+
+  await notify(
+    studentId,
+    "payment_confirmed",
+    "Payment confirmed",
+    `Your payment of $${order.total} went through — you're enrolled in ${purchasableItems.length} course${purchasableItems.length !== 1 ? "s" : ""}.`,
+    `/receipt/${order.id}`
+  );
 
   redirect(`/receipt/${order.id}`);
 }

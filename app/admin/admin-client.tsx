@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { verifyInstructor, reviewCourse } from "@/actions/admin";
 import { StatusPill, PrimaryButton, GhostButton } from "@/components/ui";
 import { MapPin, ClipboardCheck } from "lucide-react";
@@ -10,7 +10,6 @@ type PendingCourse = { id: string; title: string; instructorName: string; countr
 
 export function AdminTabs({ pendingInstructors, pendingCourses }: { pendingInstructors: PendingInstructor[]; pendingCourses: PendingCourse[] }) {
   const [tab, setTab] = useState<"instructors" | "courses">("instructors");
-  const [isPending, startTransition] = useTransition();
 
   return (
     <div>
@@ -46,8 +45,12 @@ export function AdminTabs({ pendingInstructors, pendingCourses }: { pendingInstr
                 <Row label="Teaches" value={u.expertise || ""} />
                 <Row label="Credentials & experience" value={u.bio || ""} />
                 <div className="mt-2.5 flex gap-2.5">
-                  <PrimaryButton disabled={isPending} onClick={() => startTransition(() => verifyInstructor(u.id, "VERIFIED"))}>Approve instructor</PrimaryButton>
-                  <GhostButton danger disabled={isPending} onClick={() => startTransition(() => verifyInstructor(u.id, "REJECTED"))}>Reject</GhostButton>
+                  <form action={verifyInstructor.bind(null, u.id, "VERIFIED")}>
+                    <PrimaryButton type="submit">Approve instructor</PrimaryButton>
+                  </form>
+                  <form action={verifyInstructor.bind(null, u.id, "REJECTED")}>
+                    <GhostButton danger type="submit">Reject</GhostButton>
+                  </form>
                 </div>
               </div>
             ))}
@@ -72,8 +75,12 @@ export function AdminTabs({ pendingInstructors, pendingCourses }: { pendingInstr
                 <p className="mb-2.5 text-sm leading-relaxed text-ink">{c.description}</p>
                 <div className="mb-3.5 text-xs text-inksoft">{c.sectionCount} section{c.sectionCount !== 1 ? "s" : ""} · ${c.price} · {c.level}</div>
                 <div className="flex gap-2.5">
-                  <PrimaryButton disabled={isPending} onClick={() => startTransition(() => reviewCourse(c.id, "APPROVED"))}>Approve course</PrimaryButton>
-                  <GhostButton danger disabled={isPending} onClick={() => startTransition(() => reviewCourse(c.id, "REJECTED"))}>Reject</GhostButton>
+                  <form action={reviewCourse.bind(null, c.id, "APPROVED")}>
+                    <PrimaryButton type="submit">Approve course</PrimaryButton>
+                  </form>
+                  <form action={reviewCourse.bind(null, c.id, "REJECTED")}>
+                    <GhostButton danger type="submit">Reject</GhostButton>
+                  </form>
                 </div>
               </div>
             ))}

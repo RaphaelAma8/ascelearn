@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { generateCertificateCode } from "@/lib/certificate";
+import { notify } from "@/lib/notify";
 
 /**
  * Recomputes an enrollment's progress percentage from actual LessonProgress
@@ -36,13 +37,25 @@ export async function issueCertificateIfNeeded(enrollmentId: string) {
   const existing = await prisma.certificate.findUnique({ where: { enrollmentId } });
   if (existing) return existing;
 
+  const enrollment = await prisma.enrollment.findUnique({ where: { id: enrollmentId }, include: { course: true } });
+
   // Retry on the (astronomically unlikely) chance of a code collision, since
   // certificateCode is unique in the schema.
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      return await prisma.certificate.create({
+      const certificate = await prisma.certificate.create({
         data: { enrollmentId, certificateCode: generateCertificateCode() },
       });
+      if (enrollment) {
+        await notify(
+          enrollment.studentId,
+          "certificate_issued",
+          "Certificate earned!",
+          `You completed "${enrollment.course.title}" — your certificate is ready.`,
+          `/certificate/${certificate.certificateCode}`
+        );
+      }
+      return certificate;
     } catch (e: any) {
       if (e?.code !== "P2002") throw e; // not a unique-constraint collision — rethrow
     }
