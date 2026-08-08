@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function CourseDetailPage({ params }: { params: { id: string } }) {
   const course = await prisma.course.findUnique({
     where: { id: params.id },
-    include: { instructor: true, outcomes: { orderBy: { order: "asc" } }, weeks: { include: { lessons: { orderBy: { order: "asc" } } }, orderBy: { order: "asc" } } },
+    include: { instructor: true, outcomes: { orderBy: { order: "asc" } }, sections: { include: { lessons: { orderBy: { order: "asc" } } }, orderBy: { order: "asc" } } },
   });
   if (!course || course.status !== "APPROVED") notFound();
 
@@ -37,7 +37,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
             <div className="mt-4.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
               <span className="flex items-center gap-1.5"><Star size={15} className="text-gold" fill="#D9A441" /> <span className="font-bold text-white">{course.rating ? course.rating.toFixed(1) : "—"}</span> {course.reviewCount > 0 && `(${course.reviewCount.toLocaleString()} reviews)`}</span>
               <span className="flex items-center gap-1.5"><MapPin size={15} /> {course.instructor.name} · {course.country}</span>
-              <span className="flex items-center gap-1.5"><Clock size={15} /> {course.weeks.length} week{course.weeks.length !== 1 ? "s" : ""}</span>
+              <span className="flex items-center gap-1.5"><Clock size={15} /> {course.sections.length} section{course.sections.length !== 1 ? "s" : ""}</span>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
 
           <section className="pb-10">
             <h2 className="mb-4 font-display text-xl font-semibold text-ink">Course content</h2>
-            <SyllabusAccordion weeks={course.weeks} enrolled={enrolled} />
+            <SyllabusAccordion sections={course.sections} enrolled={enrolled} />
           </section>
 
           <section className="border-t border-appborder py-8">

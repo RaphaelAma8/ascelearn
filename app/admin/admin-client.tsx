@@ -6,7 +6,7 @@ import { StatusPill, PrimaryButton, GhostButton } from "@/components/ui";
 import { MapPin, ClipboardCheck } from "lucide-react";
 
 type PendingInstructor = { id: string; name: string; email: string; country: string | null; expertise: string | null; bio: string | null };
-type PendingCourse = { id: string; title: string; instructorName: string; country: string; category: string; description: string; price: number; level: string; weekCount: number };
+type PendingCourse = { id: string; title: string; instructorName: string; country: string; category: string; description: string; price: number; level: string; sectionCount: number };
 
 export function AdminTabs({ pendingInstructors, pendingCourses }: { pendingInstructors: PendingInstructor[]; pendingCourses: PendingCourse[] }) {
   const [tab, setTab] = useState<"instructors" | "courses">("instructors");
@@ -70,7 +70,7 @@ export function AdminTabs({ pendingInstructors, pendingCourses }: { pendingInstr
                   <StatusPill status="PENDING" />
                 </div>
                 <p className="mb-2.5 text-sm leading-relaxed text-ink">{c.description}</p>
-                <div className="mb-3.5 text-xs text-inksoft">{c.weekCount} week{c.weekCount !== 1 ? "s" : ""} · ${c.price} · {c.level}</div>
+                <div className="mb-3.5 text-xs text-inksoft">{c.sectionCount} section{c.sectionCount !== 1 ? "s" : ""} · ${c.price} · {c.level}</div>
                 <div className="flex gap-2.5">
                   <PrimaryButton disabled={isPending} onClick={() => startTransition(() => reviewCourse(c.id, "APPROVED"))}>Approve course</PrimaryButton>
                   <GhostButton danger disabled={isPending} onClick={() => startTransition(() => reviewCourse(c.id, "REJECTED"))}>Reject</GhostButton>

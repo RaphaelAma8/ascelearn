@@ -10,6 +10,23 @@ async function hash(pw: string) {
 async function main() {
   console.log("Seeding AsceLearn database...");
 
+  // --- Platform settings (singleton row) ---
+  await prisma.platformSettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: { id: "default" }, // uses schema defaults: $50 max price, 30% commission, etc.
+  });
+
+  // --- Category taxonomy (standalone for now, not yet linked to Course — see schema note) ---
+  const categoryNames = [
+    "Data Science", "Business & Entrepreneurship", "Design", "Technology",
+    "Health", "Agriculture", "Language", "Skilled Trades",
+  ];
+  for (const name of categoryNames) {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    await prisma.category.upsert({ where: { name }, update: {}, create: { name, slug } });
+  }
+
   // --- Admin account ---
   const admin = await prisma.user.upsert({
     where: { email: "admin@ascelearn.africa" },
@@ -31,7 +48,7 @@ async function main() {
         title: "Applied Machine Learning for African Markets", category: "Data Science", level: "INTERMEDIATE" as const, price: 39,
         description: "Build a working intuition for supervised and unsupervised learning, then apply it to real problems in agriculture, fintech, and healthcare data drawn from across the continent.",
         outcomes: ["Frame a local business problem as a machine learning task", "Train and validate models in Python", "Diagnose overfitting and bias-variance tradeoffs", "Present model results to non-technical stakeholders"],
-        weeks: [
+        sections: [
           { title: "Week 1 — Foundations of Statistical Learning", lessons: ["Why models generalize", "Train/test splits and leakage", "Lab: your first regression model"] },
           { title: "Week 2 — Classification Models", lessons: ["Logistic regression from scratch", "Decision trees and entropy", "Lab: predicting mobile-money churn"] },
         ],
@@ -45,7 +62,7 @@ async function main() {
         title: "Building Startups in Emerging Markets", category: "Business & Entrepreneurship", level: "BEGINNER" as const, price: 29,
         description: "Frameworks for founders building in markets with unique infrastructure, currency, and distribution constraints — from idea validation to first hires.",
         outcomes: ["Validate a business idea with limited resources", "Design a lean go-to-market plan", "Structure early hires and equity", "Pitch to local and diaspora investors"],
-        weeks: [
+        sections: [
           { title: "Week 1 — Validating the Idea", lessons: ["Talking to your first 50 customers", "Pricing for local purchasing power"] },
           { title: "Week 2 — Going to Market", lessons: ["Distribution without big ad budgets", "Building trust in cash-based markets"] },
         ],
@@ -59,7 +76,7 @@ async function main() {
         title: "UX Design for Mobile-First Africa", category: "Design", level: "BEGINNER" as const, price: 35,
         description: "Design for the realities of mobile-first, data-conscious users — low bandwidth, shared devices, and diverse literacy levels — without sacrificing craft.",
         outcomes: ["Design for low-bandwidth, offline-first contexts", "Apply core usability heuristics", "Build an accessible component library", "Run a lightweight usability test in the field"],
-        weeks: [
+        sections: [
           { title: "Week 1 — Designing for Constraints", lessons: ["Data-light interface patterns", "Designing for shared devices"] },
           { title: "Week 2 — Systems Thinking", lessons: ["Design tokens", "Component anatomy"] },
         ],
@@ -73,7 +90,7 @@ async function main() {
         title: "Cloud Infrastructure & DevOps", category: "Technology", level: "ADVANCED" as const, price: 45,
         description: "Deploy, scale, and operate containerized applications in production, with an emphasis on cost-efficient architecture for growing regional platforms.",
         outcomes: ["Design a multi-service Kubernetes cluster", "Configure autoscaling and rolling deploys", "Debug a production outage under time pressure", "Set up observability with open-source tooling"],
-        weeks: [{ title: "Week 1 — Core Concepts", lessons: ["Pods, nodes, and the control plane", "Lab: your first cluster"] }],
+        sections: [{ title: "Week 1 — Core Concepts", lessons: ["Pods, nodes, and the control plane", "Lab: your first cluster"] }],
         rating: 4.6, reviewCount: 1870, studentCount: 19500, spine: 3,
       },
     },
@@ -84,7 +101,7 @@ async function main() {
         title: "Community Health & Nutrition Science", category: "Health", level: "BEGINNER" as const, price: 19,
         description: "Practical nutrition science for community health workers — reading evidence critically and designing habit changes that work with local diets and budgets.",
         outcomes: ["Read a nutrition study critically", "Design a locally realistic nutrition plan", "Explain energy balance without dogma", "Spot common supplement marketing claims"],
-        weeks: [{ title: "Week 1 — The Evidence Landscape", lessons: ["How nutrition studies work", "Common pitfalls in headlines"] }],
+        sections: [{ title: "Week 1 — The Evidence Landscape", lessons: ["How nutrition studies work", "Common pitfalls in headlines"] }],
         rating: 4.8, reviewCount: 2640, studentCount: 33000, spine: 4,
       },
     },
@@ -95,7 +112,7 @@ async function main() {
         title: "Conversational Swahili for Business", category: "Language", level: "BEGINNER" as const, price: 15,
         description: "Build practical, confident Swahili for cross-border trade and workplace conversations across East Africa, through roleplay-based lessons.",
         outcomes: ["Hold a 10-minute unscripted conversation", "Navigate trade and hospitality scenarios", "Use past and future tense naturally", "Understand regional dialect variation"],
-        weeks: [{ title: "Unit 1 — First Conversations", lessons: ["Greetings and introductions", "Roleplay: at the market"] }],
+        sections: [{ title: "Unit 1 — First Conversations", lessons: ["Greetings and introductions", "Roleplay: at the market"] }],
         rating: 4.9, reviewCount: 5210, studentCount: 61000, spine: 5,
       },
     },
@@ -106,7 +123,7 @@ async function main() {
         title: "Modern Agribusiness & Value Chains", category: "Agriculture", level: "INTERMEDIATE" as const, price: 25,
         description: "Move from smallholder production to organized value chains — post-harvest handling, cooperative structuring, and reaching regional export markets.",
         outcomes: ["Reduce post-harvest loss in a target crop", "Structure a farmer cooperative", "Map a regional export value chain", "Access agricultural financing"],
-        weeks: [{ title: "Week 1 — From Farm to Market", lessons: ["Post-harvest handling basics", "Cooperative structures that work"] }],
+        sections: [{ title: "Week 1 — From Farm to Market", lessons: ["Post-harvest handling basics", "Cooperative structures that work"] }],
         rating: 4.7, reviewCount: 1540, studentCount: 21000, spine: 0,
       },
     },
@@ -117,7 +134,7 @@ async function main() {
         title: "Financial Modeling for African Startups", category: "Business & Entrepreneurship", level: "INTERMEDIATE" as const, price: 35,
         description: "Build investor-ready financial models that account for currency volatility, informal-sector revenue, and multi-currency fundraising.",
         outcomes: ["Build a linked three-statement model", "Model multi-currency cash flow risk", "Sensitize assumptions and stress-test outputs", "Present findings in an investment memo"],
-        weeks: [{ title: "Week 1 — Modeling Foundations", lessons: ["Model architecture and best practice", "Building the income statement"] }],
+        sections: [{ title: "Week 1 — Modeling Foundations", lessons: ["Model architecture and best practice", "Building the income statement"] }],
         rating: 4.7, reviewCount: 1980, studentCount: 24000, spine: 1,
       },
     },
@@ -144,8 +161,8 @@ async function main() {
           rating: data.course.rating, reviewCount: data.course.reviewCount, studentCount: data.course.studentCount,
           spine: data.course.spine,
           outcomes: { create: data.course.outcomes.map((text, order) => ({ text, order })) },
-          weeks: {
-            create: data.course.weeks.map((w, wi) => ({
+          sections: {
+            create: data.course.sections.map((w, wi) => ({
               title: w.title, order: wi,
               lessons: { create: w.lessons.map((title, li) => ({ title, order: li })) },
             })),
@@ -175,7 +192,7 @@ async function main() {
         price: 29, description: "A practical, production-focused React course covering component architecture, state management, and performance.",
         country: "Nigeria", status: "PENDING", instructorId: pendingInstructor.id, spine: 3,
         outcomes: { create: ["Structure a scalable component tree", "Manage state without over-engineering", "Profile and fix performance issues", "Ship with confidence using tests"].map((text, order) => ({ text, order })) },
-        weeks: { create: [{ title: "Week 1 — Foundations", order: 0, lessons: { create: [{ title: "Component architecture", order: 0 }, { title: "Lifting state well", order: 1 }] } }] },
+        sections: { create: [{ title: "Week 1 — Foundations", order: 0, lessons: { create: [{ title: "Component architecture", order: 0 }, { title: "Lifting state well", order: 1 }] } }] },
       },
     });
   }

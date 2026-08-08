@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const [pendingInstructors, pendingCourses] = await Promise.all([
     prisma.user.findMany({ where: { role: "INSTRUCTOR", verificationStatus: "PENDING" } }),
-    prisma.course.findMany({ where: { status: "PENDING" }, include: { instructor: true, weeks: true } }),
+    prisma.course.findMany({ where: { status: "PENDING" }, include: { instructor: true, sections: true } }),
   ]);
 
   return (
@@ -17,7 +17,7 @@ export default async function AdminPage() {
         pendingInstructors={pendingInstructors.map((u) => ({ id: u.id, name: u.name, email: u.email, country: u.country, expertise: u.expertise, bio: u.bio }))}
         pendingCourses={pendingCourses.map((c) => ({
           id: c.id, title: c.title, instructorName: c.instructor.name, country: c.country,
-          category: c.category, description: c.description, price: c.price, level: c.level, weekCount: c.weeks.length,
+          category: c.category, description: c.description, price: c.price, level: c.level, sectionCount: c.sections.length,
         }))}
       />
     </div>

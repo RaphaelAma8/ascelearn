@@ -19,3 +19,8 @@ export const CATEGORIES = [
 ];
 
 export const SPINE_COLORS = ["#1F4E9C", "#D9A441", "#1E8A5C", "#5C4C9C", "#C1543A", "#1E8A8A"];
+
+// Hard platform rule (spec section 48): no course may ever exceed this price.
+// Enforced server-side in actions/courses.ts — never trust a client-submitted price alone.
+export const PLATFORM_MAX_COURSE_PRICE = 50;
+export const PLATFORM_MIN_COURSE_PRICE = 0;
