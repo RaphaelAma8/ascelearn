@@ -175,29 +175,8 @@ export async function adminSetCoursePrice(courseId: string, newPrice: number) {
   revalidatePath(`/courses/${courseId}`);
 }
 
-export async function enrollInCourse(courseId: string) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) redirect(`/login?redirect=/checkout/${courseId}`);
-  if (session!.user.role !== "STUDENT") throw new Error("Only student accounts can enroll in courses.");
-
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
-  if (!course || course.status !== "APPROVED") throw new Error("This course isn't available for enrollment.");
-
-  await prisma.enrollment.upsert({
-    where: { studentId_courseId: { studentId: session!.user.id, courseId } },
-    update: {},
-    create: {
-      studentId: session!.user.id,
-      courseId,
-      progress: 0, // real progress now — recalculated from LessonProgress as lessons complete, see lib/progress.ts
-    },
-  });
-
-  await prisma.course.update({
-    where: { id: courseId },
-    data: { studentCount: { increment: 1 } },
-  });
-
-  revalidatePath("/student/dashboard");
-  redirect(`/learn/${courseId}`);
-}
+// Note: direct free enrollment (bypassing checkout) was removed here deliberately.
+// Enrollment now only happens as a side effect of a paid Order in actions/checkout.ts —
+// see submitOrder(). This was a real bug caught during Phase 4 development: the course
+// detail page's "Enroll now" button used to call a function here that granted enrollment
+// with no payment step at all.

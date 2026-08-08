@@ -15,6 +15,9 @@ export default withAuth(
     if (path.startsWith("/student") && token?.role !== "STUDENT") {
       return NextResponse.redirect(new URL("/login", req.url));
     }
+    if ((path.startsWith("/cart") || path.startsWith("/checkout") || path.startsWith("/receipt")) && token?.role !== "STUDENT") {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
     return NextResponse.next();
   },
   {
@@ -25,5 +28,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/admin/:path*", "/instructor/:path*", "/student/:path*", "/checkout/:path*", "/learn/:path*"],
+  matcher: ["/admin/:path*", "/instructor/:path*", "/student/:path*", "/checkout/:path*", "/learn/:path*", "/cart/:path*", "/receipt/:path*"],
 };

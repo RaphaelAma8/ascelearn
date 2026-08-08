@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { AdminTabs } from "./admin-client";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,10 @@ export default async function AdminPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-9 sm:px-6">
-      <h1 className="mb-1.5 font-display text-2xl font-semibold text-ink sm:text-3xl">Admin review queue</h1>
+      <div className="mb-1.5 flex items-center justify-between">
+        <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">Admin review queue</h1>
+        <Link href="/admin/coupons" className="text-sm font-bold text-cobalt">Manage coupons →</Link>
+      </div>
       <p className="mb-6 text-inksoft">Nothing reaches the public catalog until it&rsquo;s approved here.</p>
       <AdminTabs
         pendingInstructors={pendingInstructors.map((u) => ({ id: u.id, name: u.name, email: u.email, country: u.country, expertise: u.expertise, bio: u.bio }))}

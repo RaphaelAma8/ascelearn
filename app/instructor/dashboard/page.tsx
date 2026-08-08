@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Badge, StatusPill } from "@/components/ui";
-import { Hourglass, XCircle, BookOpen, Users, ShieldCheck, Plus } from "lucide-react";
+import { Hourglass, XCircle, BookOpen, Users, ShieldCheck, Plus, DollarSign } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +44,12 @@ export default async function InstructorDashboardPage() {
   const totalStudents = courses.reduce((s, c) => s + c.studentCount, 0);
   const pendingCount = courses.filter((c) => c.status === "PENDING").length;
 
+  const earningsAgg = await prisma.instructorEarning.aggregate({
+    where: { instructorId: user.id },
+    _sum: { netAmount: true },
+  });
+  const totalEarnings = earningsAgg._sum.netAmount || 0;
+
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-9 sm:px-6 md:grid-cols-[220px_1fr]">
       <aside>
@@ -62,7 +68,8 @@ export default async function InstructorDashboardPage() {
           </Link>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div className="mb-8 grid grid-cols-1 gap-3.5 sm:grid-cols-4">
+          <StatCard icon={<DollarSign size={16} />} label="Total earnings (net)" value={`$${totalEarnings}`} />
           <StatCard icon={<BookOpen size={16} />} label="Published courses" value={approvedCount} />
           <StatCard icon={<Users size={16} />} label="Total students" value={totalStudents} />
           <StatCard icon={<Hourglass size={16} />} label="Awaiting review" value={pendingCount} />
@@ -100,7 +107,7 @@ function Row({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
-function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
+function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) {
   return (
     <div className="rounded-xl border border-appborder bg-white p-4.5">
       <div className="mb-2.5 text-cobalt">{icon}</div>

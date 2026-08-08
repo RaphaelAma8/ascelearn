@@ -22,6 +22,9 @@ export function StatusPill({ status }: { status: string }) {
     APPROVED: { tone: "green", icon: <CheckCircle2 size={12} />, label: "Approved" },
     VERIFIED: { tone: "green", icon: <CheckCircle2 size={12} />, label: "Verified" },
     REJECTED: { tone: "danger", icon: <XCircle size={12} />, label: "Rejected" },
+    PAID: { tone: "green", icon: <CheckCircle2 size={12} />, label: "Paid" },
+    FAILED: { tone: "danger", icon: <XCircle size={12} />, label: "Failed" },
+    REFUNDED: { tone: "gold", icon: <Hourglass size={12} />, label: "Refunded" },
   };
   const m = map[status] || map.PENDING;
   return <Badge tone={m.tone}>{m.icon}{m.label}</Badge>;

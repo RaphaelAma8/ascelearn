@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Search, BookOpen, Menu, X, LayoutGrid, LogOut } from "lucide-react";
+import { Search, BookOpen, Menu, X, LayoutGrid, LogOut, ShoppingCart } from "lucide-react";
 import { Badge } from "@/components/ui";
 
 export function Navbar() {
@@ -42,6 +42,11 @@ export function Navbar() {
             <Link href="/courses" className="hover:text-cobalt">Browse</Link>
           )}
           {user?.role === "STUDENT" && <Link href="/student/dashboard" className="hover:text-cobalt">My Learning</Link>}
+          {user?.role === "STUDENT" && (
+            <Link href="/cart" className="flex items-center gap-1 hover:text-cobalt" aria-label="Cart">
+              <ShoppingCart size={16} />
+            </Link>
+          )}
           {user?.role === "INSTRUCTOR" && <Link href="/instructor/dashboard" className="hover:text-cobalt">Teach Dashboard</Link>}
 
           {!user ? (

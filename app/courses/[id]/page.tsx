@@ -6,7 +6,7 @@ import { Thumb, VerifiedMark, Badge } from "@/components/ui";
 import { SyllabusAccordion } from "./course-detail-client";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ReviewsSection } from "./reviews-client";
-import { enrollInCourse } from "@/actions/courses";
+import { addToCartAndCheckout } from "@/actions/cart";
 import { Star, MapPin, Clock, PlayCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
@@ -29,7 +29,10 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
     wishlisted = !!w;
   }
   const canEnroll = !session?.user || session.user.role === "STUDENT";
-  const enrollAction = enrollInCourse.bind(null, course.id);
+  const enrollAction = addToCartAndCheckout.bind(null, course.id);
+  const inCart = session?.user?.role === "STUDENT"
+    ? !!(await prisma.cartItem.findUnique({ where: { studentId_courseId: { studentId: session.user.id, courseId: course.id } } }))
+    : false;
 
   const reviews = await prisma.review.findMany({
     where: { courseId: course.id, isHidden: false },
@@ -119,11 +122,17 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
                 <div className="font-display text-3xl font-bold text-ink">${course.price}</div>
                 <div className="mb-4 mt-1 text-xs text-inksoft">One-time payment · lifetime access</div>
                 <div className="flex gap-2.5">
-                  <form action={enrollAction} className="flex-1">
-                    <button type="submit" className="w-full rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white hover:bg-cobaltdark">
-                      {session?.user ? "Enroll now" : "Log in to enroll"}
-                    </button>
-                  </form>
+                  {inCart ? (
+                    <Link href="/checkout" className="flex-1 rounded-lg bg-cobalt px-5 py-3 text-center text-sm font-bold text-white hover:bg-cobaltdark">
+                      Go to checkout
+                    </Link>
+                  ) : (
+                    <form action={enrollAction} className="flex-1">
+                      <button type="submit" className="w-full rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white hover:bg-cobaltdark">
+                        {session?.user ? "Buy now" : "Log in to buy"}
+                      </button>
+                    </form>
+                  )}
                   {session?.user?.role === "STUDENT" && <WishlistButton courseId={course.id} initialWishlisted={wishlisted} />}
                 </div>
                 <div className="mt-3.5 flex flex-col gap-2">
