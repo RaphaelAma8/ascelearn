@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum VerificationStatus {
+  NONE
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CourseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  name               String
+  email              String             @unique
+  passwordHash       String
+  role               Role               @default(STUDENT)
+  country            String?
+  expertise          String?
+  bio                String?
+  verificationStatus VerificationStatus @default(NONE)
+  createdAt          DateTime           @default(now())
+
+  courses     Course[]     @relation("InstructorCourses")
+  enrollments Enrollment[]
+
+  @@index([role])
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  description  String
+  category     String
+  level        Level        @default(BEGINNER)
+  price        Int          @default(0)
+  country      String
+  status       CourseStatus @default(PENDING)
+  rating       Float        @default(0)
+  reviewCount  Int          @default(0)
+  studentCount Int          @default(0)
+  spine        Int          @default(0)
+  createdAt    DateTime     @default(now())
+
+  instructorId String
+  instructor   User   @relation("InstructorCourses", fields: [instructorId], references: [id], onDelete: Cascade)
+
+  outcomes    Outcome[]
+  weeks       Week[]
+  enrollments Enrollment[]
+
+  @@index([status])
+  @@index([category])
+}
+
+model Outcome {
+  id       String @id @default(cuid())
+  text     String
+  order    Int    @default(0)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Week {
+  id       String @id @default(cuid())
+  title    String
+  order    Int    @default(0)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  lessons Lesson[]
+}
+
+model Lesson {
+  id     String @id @default(cuid())
+  title  String
+  order  Int    @default(0)
+  weekId String
+  week   Week   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  progress   Int      @default(0)
+  enrolledAt DateTime @default(now())
+
+  studentId String
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+}

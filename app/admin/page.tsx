@@ -1,0 +1,25 @@
+import { prisma } from "@/lib/prisma";
+import { AdminTabs } from "./admin-client";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const [pendingInstructors, pendingCourses] = await Promise.all([
+    prisma.user.findMany({ where: { role: "INSTRUCTOR", verificationStatus: "PENDING" } }),
+    prisma.course.findMany({ where: { status: "PENDING" }, include: { instructor: true, weeks: true } }),
+  ]);
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-9 sm:px-6">
+      <h1 className="mb-1.5 font-display text-2xl font-semibold text-ink sm:text-3xl">Admin review queue</h1>
+      <p className="mb-6 text-inksoft">Nothing reaches the public catalog until it&rsquo;s approved here.</p>
+      <AdminTabs
+        pendingInstructors={pendingInstructors.map((u) => ({ id: u.id, name: u.name, email: u.email, country: u.country, expertise: u.expertise, bio: u.bio }))}
+        pendingCourses={pendingCourses.map((c) => ({
+          id: c.id, title: c.title, instructorName: c.instructor.name, country: c.country,
+          category: c.category, description: c.description, price: c.price, level: c.level, weekCount: c.weeks.length,
+        }))}
+      />
+    </div>
+  );
+}
