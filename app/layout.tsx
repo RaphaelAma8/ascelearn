@@ -16,7 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navbar />
           <main>{children}</main>
           <footer className="border-t border-appborder px-4 py-7 text-center">
-            <p className="text-xs text-inksoft">AsceLearn · courses built by verified instructors across Africa</p>
+            <p className="text-xs text-inksoft">
+              AsceLearn · courses built by verified instructors across Africa ·{" "}
+              <a href="/verify" className="font-semibold text-cobalt">Verify a certificate</a>
+            </p>
           </footer>
         </Providers>
       </body>

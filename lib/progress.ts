@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { generateCertificateCode } from "@/lib/certificate";
 
 /**
  * Recomputes an enrollment's progress percentage from actual LessonProgress
  * rows, rather than trusting a stored guess. Call this after any lesson
  * completion, quiz pass, or assignment submission that should count toward
- * course progress.
+ * course progress. Auto-issues a certificate the first time progress hits 100%.
  */
 export async function recalcEnrollmentProgress(studentId: string, courseId: string) {
   const totalLessons = await prisma.lesson.count({
@@ -18,12 +19,35 @@ export async function recalcEnrollmentProgress(studentId: string, courseId: stri
 
   const progress = Math.round((completedLessons / totalLessons) * 100);
 
-  await prisma.enrollment.update({
+  const enrollment = await prisma.enrollment.update({
     where: { studentId_courseId: { studentId, courseId } },
     data: { progress },
   });
 
+  if (progress >= 100) {
+    await issueCertificateIfNeeded(enrollment.id);
+  }
+
   return progress;
+}
+
+/** Issues a certificate for a completed enrollment, unless one already exists. Idempotent. */
+export async function issueCertificateIfNeeded(enrollmentId: string) {
+  const existing = await prisma.certificate.findUnique({ where: { enrollmentId } });
+  if (existing) return existing;
+
+  // Retry on the (astronomically unlikely) chance of a code collision, since
+  // certificateCode is unique in the schema.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await prisma.certificate.create({
+        data: { enrollmentId, certificateCode: generateCertificateCode() },
+      });
+    } catch (e: any) {
+      if (e?.code !== "P2002") throw e; // not a unique-constraint collision — rethrow
+    }
+  }
+  throw new Error("Could not generate a unique certificate code after 5 attempts.");
 }
 
 /** Finds the first lesson a student hasn't completed yet, for "Continue learning". */

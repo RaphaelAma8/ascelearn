@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Thumb, VerifiedMark, Badge } from "@/components/ui";
 import { SyllabusAccordion } from "./course-detail-client";
+import { WishlistButton } from "@/components/wishlist-button";
+import { ReviewsSection } from "./reviews-client";
 import { enrollInCourse } from "@/actions/courses";
 import { Star, MapPin, Clock, PlayCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -19,12 +21,22 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
 
   const session = await getServerSession(authOptions);
   let enrolled = false;
+  let wishlisted = false;
   if (session?.user?.role === "STUDENT") {
     const e = await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: session.user.id, courseId: course.id } } });
     enrolled = !!e;
+    const w = await prisma.wishlistItem.findUnique({ where: { studentId_courseId: { studentId: session.user.id, courseId: course.id } } });
+    wishlisted = !!w;
   }
   const canEnroll = !session?.user || session.user.role === "STUDENT";
   const enrollAction = enrollInCourse.bind(null, course.id);
+
+  const reviews = await prisma.review.findMany({
+    where: { courseId: course.id, isHidden: false },
+    include: { student: true },
+    orderBy: { createdAt: "desc" },
+  });
+  const myReview = session?.user?.role === "STUDENT" ? reviews.find((r) => r.studentId === session.user.id) : undefined;
 
   return (
     <div>
@@ -71,7 +83,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
 
           <section className="border-t border-appborder py-8">
             <h2 className="mb-4 font-display text-xl font-semibold text-ink">Instructor</h2>
-            <div className="flex items-center gap-3.5">
+            <Link href={`/instructors/${course.instructor.id}`} className="flex items-center gap-3.5 hover:opacity-80">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-cobaltsoft font-bold text-lg text-cobaltdark">
                 {course.instructor.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
               </div>
@@ -79,8 +91,19 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
                 <div className="flex items-center gap-2 text-[15.5px] font-bold text-ink">{course.instructor.name} <VerifiedMark /></div>
                 <div className="text-[13.5px] text-inksoft">{course.country}</div>
               </div>
-            </div>
+            </Link>
           </section>
+
+          <ReviewsSection
+            courseId={course.id}
+            canReview={session?.user?.role === "STUDENT" && enrolled}
+            existingRating={myReview?.rating || 0}
+            existingComment={myReview?.comment || ""}
+            reviews={reviews.map((r) => ({
+              id: r.id, rating: r.rating, comment: r.comment, createdAt: r.createdAt.toISOString(),
+              studentName: r.studentId === session?.user?.id ? `${r.student.name} (you)` : r.student.name,
+            }))}
+          />
         </div>
 
         <div>
@@ -95,11 +118,14 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
               <>
                 <div className="font-display text-3xl font-bold text-ink">${course.price}</div>
                 <div className="mb-4 mt-1 text-xs text-inksoft">One-time payment · lifetime access</div>
-                <form action={enrollAction}>
-                  <button type="submit" className="w-full rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white hover:bg-cobaltdark">
-                    {session?.user ? "Enroll now" : "Log in to enroll"}
-                  </button>
-                </form>
+                <div className="flex gap-2.5">
+                  <form action={enrollAction} className="flex-1">
+                    <button type="submit" className="w-full rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white hover:bg-cobaltdark">
+                      {session?.user ? "Enroll now" : "Log in to enroll"}
+                    </button>
+                  </form>
+                  {session?.user?.role === "STUDENT" && <WishlistButton courseId={course.id} initialWishlisted={wishlisted} />}
+                </div>
                 <div className="mt-3.5 flex flex-col gap-2">
                   {["Lifetime access on web and mobile", "Certificate of completion", "Downloadable resources", "30-day money-back guarantee"].map((f) => (
                     <div key={f} className="flex items-center gap-2">

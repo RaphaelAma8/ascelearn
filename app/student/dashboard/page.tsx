@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Thumb } from "@/components/ui";
-import { BookOpen, Clock, Award, ChevronRight } from "lucide-react";
+import { BookOpen, Clock, Award, ChevronRight, Heart, ExternalLink } from "lucide-react";
 import { SPINE_COLORS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,13 @@ export default async function StudentDashboardPage() {
     orderBy: { enrolledAt: "desc" },
   });
 
-  const certificates = enrollments.filter((e) => e.progress >= 100);
+  const certificates = await prisma.certificate.findMany({
+    where: { enrollment: { studentId: user.id } },
+    include: { enrollment: { include: { course: true } } },
+    orderBy: { issuedAt: "desc" },
+  });
+
+  const wishlistCount = await prisma.wishlistItem.count({ where: { studentId: user.id } });
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-9 sm:px-6 md:grid-cols-[220px_1fr]">
@@ -47,6 +53,13 @@ export default async function StudentDashboardPage() {
           <StatCard icon={<BookOpen size={16} />} label="Courses in progress" value={enrollments.length} />
           <StatCard icon={<Clock size={16} />} label="Hours learned" value={enrollments.length * 4} />
           <StatCard icon={<Award size={16} />} label="Certificates earned" value={certificates.length} />
+        </div>
+
+        <div className="mb-8 flex items-center justify-between rounded-xl border border-appborder bg-white p-4">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+            <Heart size={16} className="text-danger" /> {wishlistCount} course{wishlistCount !== 1 ? "s" : ""} saved to your wishlist
+          </div>
+          <Link href="/student/wishlist" className="text-sm font-bold text-cobalt">View wishlist →</Link>
         </div>
 
         <h2 className="mb-3.5 font-display text-lg font-semibold text-ink">Continue learning</h2>
@@ -75,6 +88,31 @@ export default async function StudentDashboardPage() {
               </Link>
             ))}
           </div>
+        )}
+
+        {certificates.length > 0 && (
+          <>
+            <h2 className="mb-3.5 mt-9 font-display text-lg font-semibold text-ink">Your certificates</h2>
+            <div className="flex flex-col gap-2">
+              {certificates.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/certificate/${c.certificateCode}`}
+                  target="_blank"
+                  className="flex items-center gap-3.5 rounded-lg border border-appborder bg-white p-4 hover:bg-appbg"
+                >
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-goldsoft">
+                    <Award size={18} className="text-gold" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold text-[14.5px] text-ink">{c.enrollment.course.title}</div>
+                    <div className="text-xs text-inksoft">Issued {c.issuedAt.toLocaleDateString()} · {c.certificateCode}</div>
+                  </div>
+                  <ExternalLink size={16} className="flex-shrink-0 text-inksoft" />
+                </Link>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>
