@@ -44,6 +44,8 @@ enum LessonType {
   PDF
   AUDIO
   EMBED
+  QUIZ
+  ASSIGNMENT
 }
 
 enum QuestionType {

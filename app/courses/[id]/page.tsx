@@ -66,7 +66,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
 
           <section className="pb-10">
             <h2 className="mb-4 font-display text-xl font-semibold text-ink">Course content</h2>
-            <SyllabusAccordion sections={course.sections} enrolled={enrolled} />
+            <SyllabusAccordion sections={course.sections} enrolled={enrolled} courseId={course.id} />
           </section>
 
           <section className="border-t border-appborder py-8">
@@ -89,7 +89,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
               <>
                 <Badge tone="green">You&rsquo;re enrolled</Badge>
                 <p className="my-3.5 text-sm leading-relaxed text-inksoft">Pick up where you left off, or revisit the full syllabus.</p>
-                <Link href="/student/dashboard" className="block w-full rounded-lg bg-cobalt px-5 py-3 text-center text-sm font-bold text-white hover:bg-cobaltdark">Continue learning</Link>
+                <Link href={`/learn/${course.id}`} className="block w-full rounded-lg bg-cobalt px-5 py-3 text-center text-sm font-bold text-white hover:bg-cobaltdark">Continue learning</Link>
               </>
             ) : canEnroll ? (
               <>

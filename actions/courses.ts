@@ -45,11 +45,23 @@ export async function createCourse(formData: FormData) {
   if (!instructor?.country) throw new Error("Instructor profile is missing a country.");
 
   const outcomes = outcomesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
-  let sections: { title: string; lessons: string[] }[] = [];
+
+  type QuestionDraft = { type: string; text: string; options: { text: string; isCorrect: boolean }[] };
+  type LessonDraft = {
+    title: string;
+    type: "VIDEO" | "TEXT" | "QUIZ" | "ASSIGNMENT";
+    videoUrl?: string;
+    textContent?: string;
+    quiz?: { passingScore: number; questions: QuestionDraft[] };
+    assignment?: { instructions: string; allowedFileTypes: string[] };
+  };
+  type SectionDraft = { title: string; lessons: LessonDraft[] };
+
+  let sections: SectionDraft[] = [];
   try {
     sections = JSON.parse(sectionsJson);
   } catch {
-    sections = [{ title: "Section 1", lessons: ["Introduction"] }];
+    sections = [{ title: "Section 1", lessons: [{ title: "Introduction", type: "TEXT", textContent: "Welcome to the course." }] }];
   }
 
   const course = await prisma.course.create({
@@ -70,7 +82,50 @@ export async function createCourse(formData: FormData) {
           .map((s, si) => ({
             title: s.title,
             order: si,
-            lessons: { create: s.lessons.filter(Boolean).map((title, li) => ({ title, order: li })) },
+            lessons: {
+              create: s.lessons
+                .filter((l) => l.title)
+                .map((l, li) => ({
+                  title: l.title,
+                  order: li,
+                  type: l.type as any,
+                  contentUrl: l.type === "VIDEO" ? l.videoUrl || null : null,
+                  textContent: l.type === "TEXT" ? l.textContent || null : null,
+                  quiz:
+                    l.type === "QUIZ" && l.quiz && l.quiz.questions?.length
+                      ? {
+                          create: {
+                            passingScore: Math.min(100, Math.max(0, l.quiz.passingScore || 70)),
+                            questions: {
+                              create: l.quiz.questions
+                                .filter((q) => q.text && q.options?.length)
+                                .map((q, qi) => ({
+                                  type: q.type as any,
+                                  text: q.text,
+                                  order: qi,
+                                  options: {
+                                    create: q.options
+                                      .filter((o) => o.text)
+                                      .map((o, oi) => ({ text: o.text, isCorrect: o.isCorrect, order: oi })),
+                                  },
+                                })),
+                            },
+                          },
+                        }
+                      : undefined,
+                  assignment:
+                    l.type === "ASSIGNMENT" && l.assignment
+                      ? {
+                          create: {
+                            instructions: l.assignment.instructions || "Submit your work for this assignment.",
+                            allowedFileTypes: l.assignment.allowedFileTypes?.length
+                              ? l.assignment.allowedFileTypes
+                              : ["pdf", "doc", "docx", "zip"],
+                          },
+                        }
+                      : undefined,
+                })),
+            },
           })),
       },
     },
@@ -134,7 +189,7 @@ export async function enrollInCourse(courseId: string) {
     create: {
       studentId: session!.user.id,
       courseId,
-      progress: Math.floor(Math.random() * 20) + 5,
+      progress: 0, // real progress now — recalculated from LessonProgress as lessons complete, see lib/progress.ts
     },
   });
 
@@ -144,5 +199,5 @@ export async function enrollInCourse(courseId: string) {
   });
 
   revalidatePath("/student/dashboard");
-  redirect(`/courses/${courseId}?enrolled=1`);
+  redirect(`/learn/${courseId}`);
 }

@@ -62,7 +62,7 @@ export default async function StudentDashboardPage() {
             {enrollments.map((e) => (
               <Link
                 key={e.id}
-                href={`/courses/${e.course.id}`}
+                href={`/learn/${e.course.id}`}
                 className="flex items-center gap-4 rounded-lg border-l-4 bg-white p-3.5 hover:bg-appbg"
                 style={{ borderLeftColor: SPINE_COLORS[e.course.spine % SPINE_COLORS.length] }}
               >

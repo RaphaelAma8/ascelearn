@@ -172,6 +172,68 @@ async function main() {
     }
   }
 
+  // --- Add a real quiz + assignment to one course, so there's something to test end-to-end ---
+  const mlCourse = await prisma.course.findFirst({ where: { title: "Applied Machine Learning for African Markets" } });
+  const existingAssessmentSection = mlCourse
+    ? await prisma.section.findFirst({ where: { courseId: mlCourse.id, title: "Assessments" } })
+    : null;
+  if (mlCourse && !existingAssessmentSection) {
+    await prisma.section.create({
+      data: {
+        title: "Assessments",
+        order: 99,
+        courseId: mlCourse.id,
+        lessons: {
+          create: [
+            {
+              title: "Knowledge Check: Foundations",
+              order: 0,
+              type: "QUIZ",
+              quiz: {
+                create: {
+                  passingScore: 70,
+                  questions: {
+                    create: [
+                      {
+                        type: "MULTIPLE_CHOICE", order: 0,
+                        text: "What is the primary risk of training and testing a model on the exact same data?",
+                        options: {
+                          create: [
+                            { text: "The model will overfit and appear more accurate than it really is", isCorrect: true, order: 0 },
+                            { text: "The model will train faster", isCorrect: false, order: 1 },
+                            { text: "There is no risk", isCorrect: false, order: 2 },
+                          ],
+                        },
+                      },
+                      {
+                        type: "TRUE_FALSE", order: 1,
+                        text: "A high accuracy on the training set always means the model will perform well on new data.",
+                        options: { create: [{ text: "True", isCorrect: false, order: 0 }, { text: "False", isCorrect: true, order: 1 }] },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+            {
+              title: "Assignment: Build Your First Model",
+              order: 1,
+              type: "ASSIGNMENT",
+              assignment: {
+                create: {
+                  instructions:
+                    "Using a dataset of your choice (agriculture, fintech, or retail), train a simple regression or classification model. Submit either a short write-up describing your approach and results, or a link/file with your notebook.",
+                  allowedFileTypes: ["pdf", "zip", "ipynb"],
+                  maxFileSizeMb: 20,
+                },
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
+
   // --- One pending instructor + one pending course, so the admin queue isn't empty on first run ---
   const pendingInstructor = await prisma.user.upsert({
     where: { email: "ngozi@example.com" },
