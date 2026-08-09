@@ -456,13 +456,31 @@ CREATE INDEX "Course_category_idx" ON "Course"("category");
 CREATE INDEX "Course_country_idx" ON "Course"("country");
 
 -- CreateIndex
+CREATE INDEX "Course_instructorId_idx" ON "Course"("instructorId");
+
+-- CreateIndex
+CREATE INDEX "LessonProgress_studentId_idx" ON "LessonProgress"("studentId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "LessonProgress_lessonId_studentId_key" ON "LessonProgress"("lessonId", "studentId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Quiz_lessonId_key" ON "Quiz"("lessonId");
 
 -- CreateIndex
+CREATE INDEX "QuizAttempt_quizId_idx" ON "QuizAttempt"("quizId");
+
+-- CreateIndex
+CREATE INDEX "QuizAttempt_studentId_idx" ON "QuizAttempt"("studentId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Assignment_lessonId_key" ON "Assignment"("lessonId");
+
+-- CreateIndex
+CREATE INDEX "AssignmentSubmission_assignmentId_idx" ON "AssignmentSubmission"("assignmentId");
+
+-- CreateIndex
+CREATE INDEX "AssignmentSubmission_studentId_idx" ON "AssignmentSubmission"("studentId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Enrollment_studentId_courseId_key" ON "Enrollment"("studentId", "courseId");
@@ -486,6 +504,18 @@ CREATE UNIQUE INDEX "CartItem_studentId_courseId_key" ON "CartItem"("studentId",
 CREATE UNIQUE INDEX "Order_providerReference_key" ON "Order"("providerReference");
 
 -- CreateIndex
+CREATE INDEX "Order_studentId_idx" ON "Order"("studentId");
+
+-- CreateIndex
+CREATE INDEX "Order_status_idx" ON "Order"("status");
+
+-- CreateIndex
+CREATE INDEX "OrderItem_orderId_idx" ON "OrderItem"("orderId");
+
+-- CreateIndex
+CREATE INDEX "OrderItem_courseId_idx" ON "OrderItem"("courseId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Payment_orderId_key" ON "Payment"("orderId");
 
 -- CreateIndex
@@ -496,6 +526,24 @@ CREATE UNIQUE INDEX "Coupon_code_key" ON "Coupon"("code");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "InstructorEarning_orderItemId_key" ON "InstructorEarning"("orderItemId");
+
+-- CreateIndex
+CREATE INDEX "InstructorEarning_instructorId_idx" ON "InstructorEarning"("instructorId");
+
+-- CreateIndex
+CREATE INDEX "Payout_instructorId_idx" ON "Payout"("instructorId");
+
+-- CreateIndex
+CREATE INDEX "Payout_status_idx" ON "Payout"("status");
+
+-- CreateIndex
+CREATE INDEX "Discussion_courseId_idx" ON "Discussion"("courseId");
+
+-- CreateIndex
+CREATE INDEX "Discussion_isReported_idx" ON "Discussion"("isReported");
+
+-- CreateIndex
+CREATE INDEX "DiscussionReply_discussionId_idx" ON "DiscussionReply"("discussionId");
 
 -- CreateIndex
 CREATE INDEX "Notification_userId_isRead_idx" ON "Notification"("userId", "isRead");

@@ -204,6 +204,7 @@ model Course {
   @@index([status])
   @@index([category])
   @@index([country])
+  @@index([instructorId])
 }
 
 model Outcome {
@@ -252,11 +253,8 @@ model LessonProgress {
   watchedSeconds Int       @default(0)
 
   @@unique([lessonId, studentId])
+  @@index([studentId])
 }
-
-// ============================================================
-// QUIZZES
-// ============================================================
 
 model Quiz {
   id               String  @id @default(cuid())
@@ -302,6 +300,9 @@ model QuizAttempt {
   passed      Boolean
   answers     Json
   attemptedAt DateTime @default(now())
+
+  @@index([quizId])
+  @@index([studentId])
 }
 
 // ============================================================
@@ -331,6 +332,9 @@ model AssignmentSubmission {
   feedback     String?
   submittedAt  DateTime   @default(now())
   gradedAt     DateTime?
+
+  @@index([assignmentId])
+  @@index([studentId])
 }
 
 // ============================================================
@@ -424,6 +428,9 @@ model Order {
   payment Payment?
 
   createdAt DateTime @default(now())
+
+  @@index([studentId])
+  @@index([status])
 }
 
 model OrderItem {
@@ -433,6 +440,9 @@ model OrderItem {
   courseId        String
   course          Course @relation(fields: [courseId], references: [id])
   priceAtPurchase Int
+
+  @@index([orderId])
+  @@index([courseId])
 }
 
 model Payment {
@@ -477,6 +487,8 @@ model InstructorEarning {
   commissionAmount Int
   netAmount        Int
   createdAt        DateTime @default(now())
+
+  @@index([instructorId])
 }
 
 model Payout {
@@ -487,6 +499,9 @@ model Payout {
   status       PayoutStatus @default(PENDING)
   requestedAt  DateTime     @default(now())
   processedAt  DateTime?
+
+  @@index([instructorId])
+  @@index([status])
 }
 
 // ============================================================
@@ -505,6 +520,9 @@ model Discussion {
   createdAt  DateTime @default(now())
 
   replies DiscussionReply[]
+
+  @@index([courseId])
+  @@index([isReported])
 }
 
 model DiscussionReply {
@@ -515,6 +533,8 @@ model DiscussionReply {
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   body         String
   createdAt    DateTime   @default(now())
+
+  @@index([discussionId])
 }
 
 model Notification {
