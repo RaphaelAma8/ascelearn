@@ -24,3 +24,44 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/*
+ * Global visible focus indicator for every interactive element. Rather than
+ * relying on each of the ~50 component files across this app to remember to
+ * add its own focus ring (several didn't -- see the accessibility pass that
+ * added this), one rule here guarantees keyboard-navigation visibility
+ * everywhere, including any future component. Browser default focus outlines
+ * get suppressed or made nearly invisible by custom backgrounds/border-radius
+ * in a lot of the button styling in this app; this restores a real one,
+ * scoped to :focus-visible so it only shows for keyboard/assistive-tech
+ * navigation, not on every mouse click.
+ */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1F4E9C;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip-to-content link: visually hidden until focused, then jumps above the
+   sticky navbar so keyboard users don't have to tab through it on every page. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #1F4E9C;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.skip-link:focus {
+  left: 0;
+}

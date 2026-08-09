@@ -36,9 +36,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className="min-h-screen bg-appbg text-ink antialiased">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <Providers session={session}>
           <Navbar initialUnreadCount={unreadCount} />
-          <main>{children}</main>
+          <main id="main-content">{children}</main>
           <footer className="border-t border-appborder px-4 py-7 text-center">
             <p className="text-xs text-inksoft">
               AsceLearn · courses built by verified instructors across Africa ·{" "}

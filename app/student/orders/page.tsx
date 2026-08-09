@@ -41,7 +41,7 @@ export default async function OrdersPage() {
                 <span className="font-bold text-ink">${order.total}</span>
               </div>
               {order.status === "PAID" && !order.refundRequestedAt && <RefundRequestButton orderId={order.id} />}
-              {order.refundRequestedAt && <span className="text-xs font-bold text-gold">Refund request pending review</span>}
+              {order.refundRequestedAt && <span className="text-xs font-bold text-golddark">Refund request pending review</span>}
             </div>
           ))}
         </div>

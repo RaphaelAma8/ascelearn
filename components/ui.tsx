@@ -6,7 +6,7 @@ export function Badge({ children, tone = "neutral" }: { children: React.ReactNod
   const tones: Record<string, string> = {
     neutral: "bg-cobaltsoft text-cobaltdark",
     green: "bg-greensoft text-green",
-    gold: "bg-goldsoft text-[#8C6A1E]",
+    gold: "bg-goldsoft text-golddark",
     danger: "bg-dangersoft text-danger",
   };
   return (
@@ -35,7 +35,7 @@ export function PrimaryButton({ children, className = "", ...props }: React.Butt
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-cobaltdark disabled:bg-slate-300 min-h-[44px] ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-cobaltdark disabled:bg-slate-300 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cobalt ${className}`}
     >
       {children}
     </button>
@@ -46,10 +46,10 @@ export function GhostButton({ children, className = "", danger = false, ...props
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] px-5 py-3 text-sm font-semibold min-h-[44px] transition-colors ${
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] px-5 py-3 text-sm font-semibold min-h-[44px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
         danger
-          ? "border-appborder text-danger hover:border-danger hover:bg-dangersoft"
-          : "border-appborder text-ink hover:border-cobalt hover:bg-cobaltsoft"
+          ? "border-appborder text-danger hover:border-danger hover:bg-dangersoft focus-visible:ring-danger"
+          : "border-appborder text-ink hover:border-cobalt hover:bg-cobaltsoft focus-visible:ring-cobalt"
       } ${className}`}
     >
       {children}

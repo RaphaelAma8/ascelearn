@@ -105,7 +105,7 @@ export default async function StudentDashboardPage() {
                   className="flex items-center gap-3.5 rounded-lg border border-appborder bg-white p-4 hover:bg-appbg"
                 >
                   <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-goldsoft">
-                    <Award size={18} className="text-gold" />
+                    <Award size={18} className="text-golddark" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-bold text-[14.5px] text-ink">{c.enrollment.course.title}</div>

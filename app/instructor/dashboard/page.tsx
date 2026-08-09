@@ -15,7 +15,7 @@ export default async function InstructorDashboardPage() {
   if (user.verificationStatus === "PENDING") {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
-        <Hourglass size={40} className="mx-auto mb-4 text-gold" />
+        <Hourglass size={40} className="mx-auto mb-4 text-golddark" />
         <h1 className="mb-2.5 font-display text-2xl font-semibold text-ink sm:text-3xl">Your instructor application is pending review</h1>
         <p className="mb-6 text-[15px] leading-relaxed text-inksoft">
           Our review team checks the credentials and expertise you submitted before you can publish courses. This usually takes 1–3 business days in a live deployment.
