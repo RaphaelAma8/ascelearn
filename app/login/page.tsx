@@ -11,6 +11,7 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = params.get("redirect") || "/";
+  const justReset = params.get("reset") === "success";
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -47,9 +48,17 @@ function LoginForm() {
           </div>
           <h1 className="font-display text-2xl font-semibold text-ink">Welcome back</h1>
         </div>
+        {justReset && (
+          <div className="mb-4.5 rounded-lg bg-greensoft px-3.5 py-2.5 text-sm font-semibold text-green">
+            Your password has been reset. Log in with your new password.
+          </div>
+        )}
         <form onSubmit={onSubmit}>
           <Field label="Email" name="email" type="email" placeholder="you@example.com" required />
           <Field label="Password" name="password" type="password" placeholder="Your password" required />
+          <div className="-mt-2.5 mb-4 text-right">
+            <Link href="/forgot-password" className="text-xs font-bold text-cobalt">Forgot password?</Link>
+          </div>
           {error && <div className="mb-3.5 rounded-lg bg-dangersoft px-3 py-2.5 text-sm font-semibold text-danger">{error}</div>}
           <PrimaryButton type="submit" disabled={loading} className="w-full">{loading ? "Logging in…" : "Log in"}</PrimaryButton>
         </form>

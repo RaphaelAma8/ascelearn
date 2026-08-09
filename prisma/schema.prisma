@@ -115,6 +115,7 @@ model User {
   lessonProgress    LessonProgress[]
   payouts           Payout[]
   earnings          InstructorEarning[]
+  passwordResetTokens PasswordResetToken[]
   auditLogsAsActor  AuditLog[]             @relation("ActorLogs")
 
   @@index([role])
@@ -599,4 +600,26 @@ model RateLimitEntry {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+// ============================================================
+// PASSWORD RESET
+// ============================================================
+
+// The raw token is only ever shown to the user once (in the reset link) and
+// is never itself stored -- only its SHA-256 hash. This is the same principle
+// as password hashing: if the database were ever compromised, an attacker
+// with the hashes still couldn't reconstruct a usable token or takeover any
+// account, since resetPassword() looks accounts up by hashing whatever token
+// was submitted and comparing hashes, never the other way around.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
