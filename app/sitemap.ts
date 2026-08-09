@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/courses`, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/signup`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/verify`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/legal/terms`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/legal/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/legal/refund-policy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/legal/instructor-agreement`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/legal/community-guidelines`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const coursePages: MetadataRoute.Sitemap = courses.map((c) => ({

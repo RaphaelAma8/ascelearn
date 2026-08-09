@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { Thumb, VerifiedMark, Badge } from "@/components/ui";
+import { Thumb, VerifiedMark, Badge, CourseCard } from "@/components/ui";
 import { SyllabusAccordion } from "./course-detail-client";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ReviewsSection } from "./reviews-client";
 import { DiscussionSection } from "./discussion-client";
+import { getRelatedCourses } from "@/lib/recommendations";
 import { addToCartAndCheckout } from "@/actions/cart";
 import { Star, MapPin, Clock, PlayCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -75,6 +76,8 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
     include: { student: true, replies: { include: { user: true }, orderBy: { createdAt: "asc" } } },
     orderBy: { createdAt: "desc" },
   });
+
+  const relatedCourses = await getRelatedCourses(course.id, course.category);
 
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -211,6 +214,15 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
           </div>
         </div>
       </div>
+
+      {relatedCourses.length > 0 && (
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <h2 className="mb-5 font-display text-xl font-semibold text-ink">Related courses</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedCourses.map((c) => <CourseCard key={c.id} course={c} />)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

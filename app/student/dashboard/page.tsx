@@ -2,9 +2,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Thumb } from "@/components/ui";
+import { Thumb, CourseCard } from "@/components/ui";
 import { BookOpen, Clock, Award, ChevronRight, Heart, ExternalLink } from "lucide-react";
 import { SPINE_COLORS } from "@/lib/constants";
+import { getRecommendedForStudent } from "@/lib/recommendations";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,8 @@ export default async function StudentDashboardPage() {
   });
 
   const wishlistCount = await prisma.wishlistItem.count({ where: { studentId: user.id } });
+
+  const recommended = await getRecommendedForStudent(user.id);
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-9 sm:px-6 md:grid-cols-[220px_1fr]">
@@ -111,6 +114,15 @@ export default async function StudentDashboardPage() {
                   <ExternalLink size={16} className="flex-shrink-0 text-inksoft" />
                 </Link>
               ))}
+            </div>
+          </>
+        )}
+
+        {recommended.length > 0 && (
+          <>
+            <h2 className="mb-3.5 mt-9 font-display text-lg font-semibold text-ink">Recommended for you</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {recommended.map((c) => <CourseCard key={c.id} course={c} />)}
             </div>
           </>
         )}

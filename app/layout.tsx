@@ -44,6 +44,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               AsceLearn · courses built by verified instructors across Africa ·{" "}
               <a href="/verify" className="font-semibold text-cobalt">Verify a certificate</a>
             </p>
+            <p className="mt-2 text-xs text-inksoft">
+              <a href="/legal/terms" className="hover:text-cobalt">Terms</a> ·{" "}
+              <a href="/legal/privacy" className="hover:text-cobalt">Privacy</a> ·{" "}
+              <a href="/legal/refund-policy" className="hover:text-cobalt">Refunds</a> ·{" "}
+              <a href="/legal/instructor-agreement" className="hover:text-cobalt">Instructor Agreement</a> ·{" "}
+              <a href="/legal/community-guidelines" className="hover:text-cobalt">Community Guidelines</a>
+            </p>
           </footer>
         </Providers>
       </body>
