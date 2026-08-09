@@ -16,6 +16,7 @@ export default async function AdminPage() {
         <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">Admin review queue</h1>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Link href="/admin/payouts" className="text-sm font-bold text-cobalt">Payouts →</Link>
+          <Link href="/admin/refunds" className="text-sm font-bold text-cobalt">Refunds →</Link>
           <Link href="/admin/coupons" className="text-sm font-bold text-cobalt">Manage coupons →</Link>
           <Link href="/admin/reviews" className="text-sm font-bold text-cobalt">Moderate reviews →</Link>
           <Link href="/admin/discussions" className="text-sm font-bold text-cobalt">Reported posts →</Link>

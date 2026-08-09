@@ -2,8 +2,26 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CourseCard, VerifiedMark } from "@/components/ui";
 import { MapPin, Users, BookOpen, Star } from "lucide-react";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const instructor = await prisma.user.findUnique({ where: { id: params.id } });
+  if (!instructor || instructor.role !== "INSTRUCTOR" || instructor.verificationStatus !== "VERIFIED") {
+    return { title: "Instructor not found — AsceLearn" };
+  }
+  const description = instructor.bio
+    ? (instructor.bio.length > 155 ? `${instructor.bio.slice(0, 152)}...` : instructor.bio)
+    : `${instructor.name} teaches on AsceLearn.`;
+
+  return {
+    title: `${instructor.name} — AsceLearn Instructor`,
+    description,
+    openGraph: { title: instructor.name, description, type: "profile", siteName: "AsceLearn" },
+    alternates: { canonical: `/instructors/${instructor.id}` },
+  };
+}
 
 export default async function InstructorProfilePage({ params }: { params: { id: string } }) {
   const instructor = await prisma.user.findUnique({ where: { id: params.id } });

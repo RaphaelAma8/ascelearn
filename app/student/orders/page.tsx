@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { StatusPill } from "@/components/ui";
+import { RefundRequestButton } from "./refund-button";
 import { Receipt } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -27,19 +28,21 @@ export default async function OrdersPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {orders.map((order) => (
-            <Link key={order.id} href={`/receipt/${order.id}`} className="block rounded-xl border border-appborder bg-white p-5 hover:bg-appbg">
+            <div key={order.id} className="rounded-xl border border-appborder bg-white p-5">
               <div className="mb-2 flex items-center justify-between">
-                <span className="font-mono text-xs text-inksoft">{order.id}</span>
+                <Link href={`/receipt/${order.id}`} className="font-mono text-xs text-inksoft hover:text-cobalt">{order.id}</Link>
                 <StatusPill status={order.status} />
               </div>
               <div className="mb-1 text-sm font-semibold text-ink">
                 {order.items.map((i) => i.course.title).join(", ")}
               </div>
-              <div className="flex items-center justify-between text-xs text-inksoft">
+              <div className="mb-3 flex items-center justify-between text-xs text-inksoft">
                 <span>{order.createdAt.toLocaleDateString()}</span>
                 <span className="font-bold text-ink">${order.total}</span>
               </div>
-            </Link>
+              {order.status === "PAID" && !order.refundRequestedAt && <RefundRequestButton orderId={order.id} />}
+              {order.refundRequestedAt && <span className="text-xs font-bold text-gold">Refund request pending review</span>}
+            </div>
           ))}
         </div>
       )}

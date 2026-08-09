@@ -288,6 +288,8 @@ CREATE TABLE "Order" (
     "discount" INTEGER NOT NULL DEFAULT 0,
     "total" INTEGER NOT NULL,
     "currency" TEXT NOT NULL DEFAULT 'USD',
+    "refundRequestedAt" TIMESTAMP(3),
+    "refundReason" TEXT,
     "couponId" TEXT,
     "provider" TEXT,
     "providerReference" TEXT,

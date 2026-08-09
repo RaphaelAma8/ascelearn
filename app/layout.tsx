@@ -7,8 +7,24 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "AsceLearn — Africa's knowledge, taught by Africans",
+  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  title: {
+    default: "AsceLearn — Africa's knowledge, taught by Africans",
+    template: "%s",
+  },
   description: "Online courses built by verified instructors from across Africa.",
+  openGraph: {
+    title: "AsceLearn — Africa's knowledge, taught by Africans",
+    description: "Online courses built by verified instructors from across Africa.",
+    siteName: "AsceLearn",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "AsceLearn — Africa's knowledge, taught by Africans",
+    description: "Online courses built by verified instructors from across Africa.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -402,17 +402,20 @@ model CartItem {
 }
 
 model Order {
-  id        String      @id @default(cuid())
-  studentId String
-  student   User        @relation(fields: [studentId], references: [id])
-  status    OrderStatus @default(PENDING)
-  subtotal  Int
-  discount  Int         @default(0)
-  total     Int
-  currency  String      @default("USD")
+  id                String      @id @default(cuid())
+  studentId         String
+  student           User        @relation(fields: [studentId], references: [id])
+  status            OrderStatus @default(PENDING)
+  subtotal          Int
+  discount          Int         @default(0)
+  total             Int
+  currency          String      @default("USD")
 
-  couponId String?
-  coupon   Coupon? @relation(fields: [couponId], references: [id])
+  refundRequestedAt DateTime?
+  refundReason      String?
+
+  couponId          String?
+  coupon            Coupon?     @relation(fields: [couponId], references: [id])
 
   provider          String?
   providerReference String? @unique

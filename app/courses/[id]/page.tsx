@@ -10,8 +10,36 @@ import { DiscussionSection } from "./discussion-client";
 import { addToCartAndCheckout } from "@/actions/cart";
 import { Star, MapPin, Clock, PlayCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const course = await prisma.course.findUnique({
+    where: { id: params.id },
+    include: { instructor: true },
+  });
+  if (!course || course.status !== "APPROVED") return { title: "Course not found — AsceLearn" };
+
+  const description = course.description.length > 155 ? `${course.description.slice(0, 152)}...` : course.description;
+
+  return {
+    title: `${course.title} — AsceLearn`,
+    description,
+    openGraph: {
+      title: course.title,
+      description,
+      type: "website",
+      siteName: "AsceLearn",
+    },
+    twitter: {
+      card: "summary",
+      title: course.title,
+      description,
+    },
+    alternates: { canonical: `/courses/${course.id}` },
+  };
+}
 
 export default async function CourseDetailPage({ params }: { params: { id: string } }) {
   const course = await prisma.course.findUnique({
@@ -48,8 +76,22 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
     orderBy: { createdAt: "desc" },
   });
 
+  const courseJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description: course.description,
+    provider: { "@type": "Organization", name: "AsceLearn", sameAs: "https://ascelearn.africa" },
+    ...(course.rating > 0
+      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: course.rating, reviewCount: course.reviewCount } }
+      : {}),
+    offers: { "@type": "Offer", price: course.price, priceCurrency: "USD", availability: "https://schema.org/InStock" },
+    instructor: { "@type": "Person", name: course.instructor.name },
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }} />
       <div className="bg-ink">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-7 sm:px-6">
           <div className="max-w-2xl">
