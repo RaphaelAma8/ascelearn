@@ -66,4 +66,20 @@ export async function hideReview(reviewId: string) {
   });
 
   revalidatePath(`/courses/${review.courseId}`);
+  revalidatePath("/admin/reviews");
+}
+
+export async function unhideReview(reviewId: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user || session.user.role !== "ADMIN") throw new Error("Admin access required.");
+
+  const review = await prisma.review.update({ where: { id: reviewId }, data: { isHidden: false } });
+  await recalcCourseRating(review.courseId);
+
+  await prisma.auditLog.create({
+    data: { actorId: session.user.id, action: "review.unhide", targetType: "Review", targetId: reviewId },
+  });
+
+  revalidatePath(`/courses/${review.courseId}`);
+  revalidatePath("/admin/reviews");
 }

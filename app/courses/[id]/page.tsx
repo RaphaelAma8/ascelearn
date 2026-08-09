@@ -6,6 +6,7 @@ import { Thumb, VerifiedMark, Badge } from "@/components/ui";
 import { SyllabusAccordion } from "./course-detail-client";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ReviewsSection } from "./reviews-client";
+import { DiscussionSection } from "./discussion-client";
 import { addToCartAndCheckout } from "@/actions/cart";
 import { Star, MapPin, Clock, PlayCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -40,6 +41,12 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
     orderBy: { createdAt: "desc" },
   });
   const myReview = session?.user?.role === "STUDENT" ? reviews.find((r) => r.studentId === session.user.id) : undefined;
+
+  const discussions = await prisma.discussion.findMany({
+    where: { courseId: course.id, isReported: false },
+    include: { student: true, replies: { include: { user: true }, orderBy: { createdAt: "asc" } } },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <div>
@@ -105,6 +112,18 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
             reviews={reviews.map((r) => ({
               id: r.id, rating: r.rating, comment: r.comment, createdAt: r.createdAt.toISOString(),
               studentName: r.studentId === session?.user?.id ? `${r.student.name} (you)` : r.student.name,
+            }))}
+          />
+
+          <DiscussionSection
+            courseId={course.id}
+            canPost={!!session?.user}
+            questions={discussions.map((d) => ({
+              id: d.id, body: d.body, createdAt: d.createdAt.toISOString(), authorName: d.student.name,
+              replies: d.replies.map((r) => ({
+                id: r.id, body: r.body, createdAt: r.createdAt.toISOString(),
+                authorName: r.user.name, isInstructor: r.userId === course.instructorId,
+              })),
             }))}
           />
         </div>

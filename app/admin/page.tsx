@@ -17,6 +17,8 @@ export default async function AdminPage() {
         <div className="flex gap-4">
           <Link href="/admin/payouts" className="text-sm font-bold text-cobalt">Payouts →</Link>
           <Link href="/admin/coupons" className="text-sm font-bold text-cobalt">Manage coupons →</Link>
+          <Link href="/admin/reviews" className="text-sm font-bold text-cobalt">Moderate reviews →</Link>
+          <Link href="/admin/discussions" className="text-sm font-bold text-cobalt">Reported posts →</Link>
         </div>
       </div>
       <p className="mb-6 text-inksoft">Nothing reaches the public catalog until it&rsquo;s approved here.</p>

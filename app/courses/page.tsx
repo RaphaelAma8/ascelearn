@@ -4,12 +4,23 @@ import { CourseCard } from "@/components/ui";
 import { CATEGORIES } from "@/lib/constants";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { SortSelect } from "./sort-select";
+import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-export default async function CoursesPage({ searchParams }: { searchParams: { category?: string; q?: string } }) {
+const SORT_MAP: Record<string, Prisma.CourseOrderByWithRelationInput> = {
+  newest: { createdAt: "desc" },
+  popular: { studentCount: "desc" },
+  rating: { rating: "desc" },
+  price_low: { price: "asc" },
+  price_high: { price: "desc" },
+};
+
+export default async function CoursesPage({ searchParams }: { searchParams: { category?: string; q?: string; sort?: string } }) {
   const category = searchParams.category || "All";
   const q = searchParams.q || "";
+  const sort = searchParams.sort && SORT_MAP[searchParams.sort] ? searchParams.sort : "newest";
   const session = await getServerSession(authOptions);
 
   const courses = await prisma.course.findMany({
@@ -27,7 +38,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: { ca
         : {}),
     },
     include: { instructor: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: SORT_MAP[sort],
   });
 
   let enrolledIds = new Set<string>();
@@ -45,13 +56,16 @@ export default async function CoursesPage({ searchParams }: { searchParams: { ca
   return (
     <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-ink">Browse courses</h1>
-      <p className="mt-1 mb-6 text-inksoft">{cardCourses.length} course{cardCourses.length !== 1 ? "s" : ""} found</p>
+      <div className="mt-1 mb-6 flex items-center justify-between">
+        <p className="text-inksoft">{cardCourses.length} course{cardCourses.length !== 1 ? "s" : ""} found</p>
+        <SortSelect current={sort} />
+      </div>
 
       <div className="mb-7 flex flex-wrap gap-2.5">
         {["All", ...CATEGORIES].map((c) => (
           <Link
             key={c}
-            href={`/courses?category=${encodeURIComponent(c)}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+            href={`/courses?category=${encodeURIComponent(c)}${q ? `&q=${encodeURIComponent(q)}` : ""}${sort !== "newest" ? `&sort=${sort}` : ""}`}
             className={`rounded-full border-[1.5px] px-4 py-2 text-sm font-bold ${
               category === c ? "border-cobalt bg-cobalt text-white" : "border-appborder bg-white text-ink"
             }`}
