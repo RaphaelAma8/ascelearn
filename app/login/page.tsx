@@ -26,7 +26,12 @@ function LoginForm() {
     });
     setLoading(false);
     if (res?.error) {
-      setError("No matching account. Check your email and password.");
+      // NextAuth's default behavior is to redact most credential errors to a
+      // generic message (to avoid leaking whether an email exists). We want
+      // that generic behavior for wrong passwords, but the rate-limit message
+      // is safe and useful to show directly -- it's not leaking anything an
+      // attacker doesn't already know from having just tried 5 times.
+      setError(res.error.startsWith("Too many login attempts") ? res.error : "No matching account. Check your email and password.");
       return;
     }
     router.push(redirectTo);

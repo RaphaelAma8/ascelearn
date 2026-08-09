@@ -578,3 +578,25 @@ model AuditLog {
   @@index([actorId])
   @@index([targetType, targetId])
 }
+
+// ============================================================
+// RATE LIMITING (spec section 29 -- brute-force / abuse protection)
+// ============================================================
+
+// Postgres-backed rate limiting. A real production deployment would typically
+// use Redis (e.g. Upstash) for this -- much faster per-check, and doesn't add
+// write load to the primary database on every login attempt. This uses
+// Postgres instead because it requires no new credentials/services, and
+// critically, it's correct across Vercel's serverless functions in a way an
+// in-memory Map would not be (each invocation can be a different process with
+// no shared memory; the database is the one thing every instance shares).
+// If traffic ever makes the write volume here a real cost, swapping the
+// implementation in lib/rateLimit.ts for a Redis-backed one is a contained
+// change -- nothing that calls checkRateLimit() needs to know the difference.
+model RateLimitEntry {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

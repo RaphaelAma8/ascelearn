@@ -1,11 +1,26 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rateLimit";
+
+const SIGNUP_MAX_ATTEMPTS = 5;
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 export type RegisterResult = { success: boolean; error?: string };
 
 export async function registerUser(formData: FormData): Promise<RegisterResult> {
+  // Rate-limited by IP rather than email: the email-uniqueness check below
+  // already stops the same address from registering twice, so the threat
+  // this guards against is a script creating many DIFFERENT accounts quickly
+  // (spam signups), which an email-based key wouldn't catch at all.
+  const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const rateLimit = await checkRateLimit(`signup:${ip}`, SIGNUP_MAX_ATTEMPTS, SIGNUP_WINDOW_MS);
+  if (!rateLimit.allowed) {
+    return { success: false, error: `Too many signup attempts from this network. Try again in ${Math.ceil(rateLimit.retryAfterSeconds / 60)} minute(s).` };
+  }
+
   const role = String(formData.get("role") || "STUDENT").toUpperCase();
   const name = String(formData.get("name") || "").trim();
   const email = String(formData.get("email") || "").toLowerCase().trim();

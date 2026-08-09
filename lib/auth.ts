@@ -2,6 +2,10 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rateLimit";
+
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -17,10 +21,19 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
+        const email = credentials.email.toLowerCase().trim();
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email.toLowerCase().trim() },
-        });
+        // Rate-limited by email, not IP: this specifically stops someone from
+        // brute-forcing a known account's password, regardless of how many
+        // different IPs they spread the attempts across. Every attempt counts
+        // against the limit, whether the password turns out right or wrong --
+        // the point is limiting guesses, not limiting failures.
+        const rateLimit = await checkRateLimit(`login:${email}`, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
+        if (!rateLimit.allowed) {
+          throw new Error(`Too many login attempts. Try again in ${Math.ceil(rateLimit.retryAfterSeconds / 60)} minute(s).`);
+        }
+
+        const user = await prisma.user.findUnique({ where: { email } });
         if (!user) return null;
 
         const valid = await bcrypt.compare(credentials.password, user.passwordHash);
