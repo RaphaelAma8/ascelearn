@@ -3,7 +3,8 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { SPINE_COLORS, PLATFORM_MAX_COURSE_PRICE, PLATFORM_MIN_COURSE_PRICE } from "@/lib/constants";
+import { SPINE_COLORS } from "@/lib/constants";
+import { clampCoursePrice } from "@/lib/priceCapping";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -25,21 +26,18 @@ export async function createCourse(formData: FormData) {
     throw new Error("Title, category, and description are required.");
   }
 
-  // --- HARD SERVER-SIDE PRICE CAP (spec section 48) ---
-  // This is intentionally not trusted from the client. Even if a request is crafted
-  // directly against this action bypassing the UI's number input, the price submitted
-  // is clamped here before it ever reaches the database. Read the live cap from
-  // PlatformSettings (falling back to the code-level constant) so admins can tighten
-  // it without a deploy, but it can never be *raised* past the hard constant below.
-  const settings = await prisma.platformSettings.findUnique({ where: { id: "default" } });
-  const configuredMax = settings?.maxCoursePrice ?? PLATFORM_MAX_COURSE_PRICE;
-  const effectiveMax = Math.min(configuredMax, PLATFORM_MAX_COURSE_PRICE);
-  const effectiveMin = settings?.minCoursePrice ?? PLATFORM_MIN_COURSE_PRICE;
-
   if (!Number.isFinite(rawPrice)) {
     throw new Error("Price must be a valid number.");
   }
-  const price = Math.min(effectiveMax, Math.max(effectiveMin, Math.round(rawPrice)));
+
+  // --- HARD SERVER-SIDE PRICE CAP (spec section 48) ---
+  // This is intentionally not trusted from the client. Even if a request is crafted
+  // directly against this action bypassing the UI's number input, the price submitted
+  // is clamped here before it ever reaches the database. See lib/priceCapping.ts for
+  // the single shared clamping logic (also used by adminSetCoursePrice below) --
+  // there must only ever be one place this calculation happens.
+  const settings = await prisma.platformSettings.findUnique({ where: { id: "default" } });
+  const price = clampCoursePrice(rawPrice, settings?.maxCoursePrice, settings?.minCoursePrice);
 
   const instructor = await prisma.user.findUnique({ where: { id: session.user.id } });
   if (!instructor?.country) throw new Error("Instructor profile is missing a country.");
@@ -154,9 +152,7 @@ export async function adminSetCoursePrice(courseId: string, newPrice: number) {
   if (!session?.user || session.user.role !== "ADMIN") throw new Error("Admin access required.");
 
   const settings = await prisma.platformSettings.findUnique({ where: { id: "default" } });
-  const effectiveMax = Math.min(settings?.maxCoursePrice ?? PLATFORM_MAX_COURSE_PRICE, PLATFORM_MAX_COURSE_PRICE);
-  const effectiveMin = settings?.minCoursePrice ?? PLATFORM_MIN_COURSE_PRICE;
-  const clamped = Math.min(effectiveMax, Math.max(effectiveMin, Math.round(newPrice)));
+  const clamped = clampCoursePrice(newPrice, settings?.maxCoursePrice, settings?.minCoursePrice);
 
   const before = await prisma.course.findUnique({ where: { id: courseId }, select: { price: true } });
   await prisma.course.update({ where: { id: courseId }, data: { price: clamped } });

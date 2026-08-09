@@ -88,11 +88,28 @@ Enrollment    — links a student to a course, tracks progress %
 ```
 Full definitions live in `prisma/schema.prisma`.
 
+## 4b. Automated tests
+
+```bash
+npm test
+```
+
+Runs the unit test suite (`lib/__tests__/`) covering the pure business-logic
+functions that don't need a database: quiz grading, coupon validation, the
+$50 price cap (including the exact "attempted $9999, clamped to $50" scenario
+and an admin-misconfiguration variant), and instructor payout balance math.
+
+This intentionally does not cover every server action end-to-end — those were
+verified manually against a real Postgres instance during development (see
+the commit history for what was tested and how). The unit suite protects the
+underlying business logic from silently regressing; it's not a substitute for
+integration testing before a major change.
+
 ## 5. CI/CD
 
 Two GitHub Actions workflows are included in `.github/workflows/`:
 
-- **`ci.yml`** — runs on every push/PR to `main`: installs deps, lints, and builds. Uses a placeholder `DATABASE_URL` since the build never queries the database directly (all data-fetching pages are marked `dynamic = "force-dynamic"`, so they run at request time, not build time).
+- **`ci.yml`** — runs on every push/PR to `main`: installs deps, runs the unit test suite, lints, and builds. Uses a placeholder `DATABASE_URL` since the build never queries the database directly (all data-fetching pages are marked `dynamic = "force-dynamic"`, so they run at request time, not build time).
 - **`db-migrate.yml`** — runs when you push changes to `prisma/schema.prisma` or `prisma/migrations/`, and deploys them to your real Railway database via `prisma migrate deploy`. **Requires a `DATABASE_URL` repo secret** (Settings → Secrets and variables → Actions → New repository secret).
 
 Vercel handles the actual app deployment automatically once the GitHub repo is connected — it doesn't need a custom Action.
