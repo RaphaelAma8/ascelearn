@@ -33,6 +33,7 @@ export function LessonContent({
 }) {
   const router = useRouter();
   const boundMarkComplete = markLessonComplete.bind(null, lesson.id);
+  const [markState, markFormAction] = useFormState(boundMarkComplete, {});
 
   return (
     <main className="min-h-[calc(100vh-65px)] bg-appbg px-4 py-7 sm:px-8">
@@ -54,8 +55,11 @@ export function LessonContent({
                 <CheckCircle2 size={15} className="text-green" /> Completed
               </GhostButton>
             ) : (
-              <form action={boundMarkComplete}>
+              <form action={markFormAction}>
                 <PrimaryButton type="submit">Mark as complete</PrimaryButton>
+                {markState?.error && (
+                  <div className="mt-2.5 rounded-lg bg-dangersoft px-3 py-2 text-sm font-semibold text-danger">{markState.error}</div>
+                )}
               </form>
             )}
           </div>

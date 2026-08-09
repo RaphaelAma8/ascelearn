@@ -26,8 +26,13 @@ async function requireEnrolledStudent(lessonId: string) {
   return { studentId: session.user.id, lesson };
 }
 
-export async function markLessonComplete(lessonId: string) {
-  const { studentId, lesson } = await requireEnrolledStudent(lessonId);
+export async function markLessonComplete(lessonId: string): Promise<{ error?: string }> {
+  let studentId: string, lesson: Awaited<ReturnType<typeof requireEnrolledStudent>>["lesson"];
+  try {
+    ({ studentId, lesson } = await requireEnrolledStudent(lessonId));
+  } catch (e: any) {
+    return { error: e?.message || "You don't have access to this lesson." };
+  }
 
   await prisma.lessonProgress.upsert({
     where: { lessonId_studentId: { lessonId, studentId } },
@@ -38,6 +43,7 @@ export async function markLessonComplete(lessonId: string) {
   await recalcEnrollmentProgress(studentId, lesson.section.courseId);
   revalidatePath(`/learn/${lesson.section.courseId}`);
   revalidatePath("/student/dashboard");
+  return {};
 }
 
 export async function submitQuizAttempt(quizId: string, rawAnswers: Record<string, string[]>) {

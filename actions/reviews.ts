@@ -3,6 +3,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { recalcCourseRating } from "@/lib/courseRating";
 import { revalidatePath } from "next/cache";
 
 export async function submitReview(courseId: string, _prevState: { error?: string; success?: boolean } | null, formData: FormData): Promise<{ error?: string; success?: boolean }> {
@@ -35,23 +36,6 @@ export async function submitReview(courseId: string, _prevState: { error?: strin
 
   revalidatePath(`/courses/${courseId}`);
   return { success: true };
-}
-
-/** Recomputes a course's average rating and review count from visible (non-hidden) reviews. */
-export async function recalcCourseRating(courseId: string) {
-  const agg = await prisma.review.aggregate({
-    where: { courseId, isHidden: false },
-    _avg: { rating: true },
-    _count: { rating: true },
-  });
-
-  await prisma.course.update({
-    where: { id: courseId },
-    data: {
-      rating: agg._avg.rating ? Math.round(agg._avg.rating * 10) / 10 : 0,
-      reviewCount: agg._count.rating,
-    },
-  });
 }
 
 export async function hideReview(reviewId: string) {
